@@ -1,3 +1,4 @@
+#define ERROR_CODE 84
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,14 +37,14 @@ int main(int argc, char **argv)
 
     if (argc < 2) {
         printf("Usage: %s <expression>\n", argv[0]);
-        return 84;
+        return ERROR_CODE;
     }
     expr = join_args(argc, argv);
     result = bignum_evaluate(expr);
     free(expr);
     if (result == NULL) {
         printf("Error: invalid expression or division by zero\n");
-        return 84;
+        return ERROR_CODE;
     }
     printf("%s\n", result);
     return EXIT_SUCCESS;
