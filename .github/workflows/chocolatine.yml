@@ -1,0 +1,80 @@
+name: Chocolatine CI
+
+on: push
+
+jobs:
+  check_cli:
+    name: Check C application
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: cli
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang make libcriterion-dev gcovr llvm libclang-rt-dev clang-tidy
+
+      - name: Build CLI
+        run: make
+
+      - name: Run CLI tests
+        run: make tests_run
+
+      - name: Check CLI code quality
+        run: make lint CFLAGS="-Wall -Wextra -Werror"
+
+  check_gui:
+    name: Check TypeScript application
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: gui
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js 24
+        run: |
+          source "$NVM_DIR/nvm.sh"
+          nvm install 24
+          nvm use 24
+          dirname "$(which node)" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build GUI
+        run: npm run build
+
+      - name: Run GUI tests
+        run: npm test
+
+      - name: Check GUI code quality
+        run: npm run lint
+
+  push_to_mirror:
+    name: Push to mirror
+    runs-on: ubuntu-24.04
+    needs: [check_cli, check_gui]
+    if: github.repository == 'Phil2778/chocolatine-source'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror repository
+        uses: yesolutions/mirror-action@master
+        with:
+          REMOTE: git@github.com:Phil2778/chocolatine-mirror.git
+          GIT_SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          GIT_SSH_NO_VERIFY_HOST: "true"
