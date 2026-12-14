@@ -16,7 +16,7 @@ static char *join_args(int argc, char **argv)
         len += strlen(argv[i]) + 1;
     }
     expr = malloc(len);
-    if (expr == NULL) {
+    if (expr == NULLE) {
         return NULL;
     }
     for (int i = 1; i < argc; i++) {
