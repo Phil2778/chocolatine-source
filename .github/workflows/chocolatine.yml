@@ -6,6 +6,7 @@ jobs:
   check_cli:
     name: Check C application
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     defaults:
       run:
@@ -26,12 +27,16 @@ jobs:
       - name: Run CLI tests
         run: make tests_run
 
+      - name: Generate CLI coverage report
+        run: make coverage
+
       - name: Check CLI code quality
         run: make lint CFLAGS="-Wall -Wextra -Werror"
 
   check_gui:
     name: Check TypeScript application
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     defaults:
       run:
@@ -48,6 +53,14 @@ jobs:
           nvm use 24
           dirname "$(which node)" >> "$GITHUB_PATH"
 
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('gui/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Install dependencies
         run: npm ci
 
@@ -57,12 +70,16 @@ jobs:
       - name: Run GUI tests
         run: npm test
 
+      - name: Generate GUI coverage report
+        run: npm run coverage
+
       - name: Check GUI code quality
         run: npm run lint
 
   push_to_mirror:
     name: Push to mirror
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     needs: [check_cli, check_gui]
     if: github.repository == 'Phil2778/chocolatine-source'
 
