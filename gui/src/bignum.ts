@@ -18,7 +18,7 @@ function stripZeros(mag: string): string {
 }
 
 function parse(str: string): Num {
-  if (!isValid(str)) {
+  if (isValid(str)) {
     throw new Error(`Invalid number: "${str}"`);
   }
   const neg = str.startsWith('-');
